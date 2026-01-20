@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie & Storage Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-card-hover: #1a1a25;
+            --accent-cookie: #ff6b35;
+            --accent-storage: #00d4aa;
+            --text-primary: #f0f0f5;
+            --text-muted: #6b6b80;
+            --border: #2a2a3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(ellipse at 20% 20%, rgba(255, 107, 53, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-cookie) 0%, var(--accent-storage) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.cookie {
+            background: rgba(255, 107, 53, 0.15);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .stat-icon.storage {
+            background: rgba(0, 212, 170, 0.15);
+            border: 1px solid rgba(0, 212, 170, 0.3);
+        }
+
+        .stat-info {
+            text-align: left;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .sections {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            padding: 2rem;
+            animation: fadeInUp 0.8s ease-out backwards;
+        }
+
+        section:nth-child(1) { animation-delay: 0.2s; }
+        section:nth-child(2) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-icon {
+            font-size: 1.75rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .items-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .items-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .items-grid::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+            border-radius: 3px;
+        }
+
+        .items-grid::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .item {
+            background: var(--bg-deep);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .item:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+        }
+
+        .item.cookie:hover {
+            border-color: rgba(255, 107, 53, 0.3);
+        }
+
+        .item.storage:hover {
+            border-color: rgba(0, 212, 170, 0.3);
+        }
+
+        .item-key {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .item.cookie .item-key {
+            color: var(--accent-cookie);
+        }
+
+        .item.storage .item-key {
+            color: var(--accent-storage);
+        }
+
+        .item-value {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-cookie {
+            background: linear-gradient(135deg, var(--accent-cookie), #ff8f5a);
+            color: #fff;
+        }
+
+        .btn-cookie:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 107, 53, 0.35);
+        }
+
+        .btn-storage {
+            background: linear-gradient(135deg, var(--accent-storage), #00f5c4);
+            color: #0a0a0f;
+        }
+
+        .btn-storage:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 212, 170, 0.35);
+        }
+
+        .btn-clear {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-clear:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cookie & Storage Demo</h1>
+            <p class="subtitle">A demonstration of browser storage mechanisms</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-icon cookie">🍪</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="cookie-count">20</div>
+                        <div class="stat-label">Cookies Set</div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <div class="stat-icon storage">💾</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="storage-count">10</div>
+                        <div class="stat-label">Local Storage Items</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="sections">
+            <section>
+                <div class="section-header">
+                    <span class="section-icon">🍪</span>
+                    <h2>Cookies</h2>
+                </div>
+                <div class="items-grid" id="cookies-list"></div>
+            </section>
+
+            <section>
+                <div class="section-header">
+                    <span class="section-icon">💾</span>
+                    <h2>Local Storage</h2>
+                </div>
+                <div class="items-grid" id="storage-list"></div>
+            </section>
+        </div>
+
+        <div class="controls">
+            <button class="btn-cookie" onclick="setCookies()">🍪 Set 20 Cookies</button>
+            <button class="btn-storage" onclick="setStorage()">💾 Set 10 Storage Items</button>
+            <button class="btn-clear" onclick="clearAll()">🗑️ Clear All</button>
+        </div>
+
+        <footer>
+            <p>Open DevTools → Application tab to inspect stored data</p>
+        </footer>
+    </div>
+
+    <script>
+        // Cookie data with realistic names and values
+        const cookieData = [
+            { name: 'session_id', value: 'abc123def456ghi789' },
+            { name: 'user_preferences', value: 'theme=dark;lang=en' },
+            { name: '_ga', value: 'GA1.2.1234567890.1234567890' },
+            { name: '_gid', value: 'GA1.2.9876543210.9876543210' },
+            { name: 'csrf_token', value: 'xYz789AbC012DeF345' },
+            { name: 'auth_token', value: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9' },
+            { name: 'tracking_consent', value: 'analytics=true;marketing=false' },
+            { name: 'ab_test_variant', value: 'experiment_A_v2' },
+            { name: 'cart_id', value: 'cart_78f2a9b1c3d4e5' },
+            { name: 'last_visit', value: new Date().toISOString() },
+            { name: 'visitor_id', value: 'vis_' + Math.random().toString(36).substr(2, 9) },
+            { name: 'region', value: 'eu-west-1' },
+            { name: 'currency', value: 'EUR' },
+            { name: 'language', value: 'en-US' },
+            { name: 'device_type', value: 'desktop' },
+            { name: 'referrer_source', value: 'organic_search' },
+            { name: 'feature_flags', value: 'new_checkout=1;beta_ui=0' },
+            { name: 'newsletter_popup', value: 'dismissed' },
+            { name: 'cookie_consent', value: 'necessary=1;functional=1;analytics=1' },
+            { name: 'performance_metrics', value: 'fps=60;latency=45ms' }
+        ];
+
+        // Local storage data with realistic names and values
+        const storageData = [
+            { key: 'user_settings', value: JSON.stringify({ theme: 'dark', fontSize: 16, notifications: true }) },
+            { key: 'recent_searches', value: JSON.stringify(['cookies', 'local storage', 'web apis']) },
+            { key: 'draft_content', value: 'This is an unsaved draft message that the user was typing...' },
+            { key: 'cached_api_response', value: JSON.stringify({ status: 200, data: { items: 42 } }) },
+            { key: 'app_version', value: '2.5.1' },
+            { key: 'last_sync_timestamp', value: Date.now().toString() },
+            { key: 'ui_state', value: JSON.stringify({ sidebar: 'collapsed', activeTab: 'dashboard' }) },
+            { key: 'feature_tour_completed', value: 'true' },
+            { key: 'favorite_items', value: JSON.stringify([101, 203, 305, 407]) },
+            { key: 'debug_mode', value: 'false' }
+        ];
+
+        // Set cookies
+        function setCookies() {
+            cookieData.forEach(({ name, value }) => {
+                document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=86400; SameSite=Lax`;
+            });
+            displayCookies();
+        }
+
+        // Set local storage items
+        function setStorage() {
+            storageData.forEach(({ key, value }) => {
+                localStorage.setItem(key, value);
+            });
+            displayStorage();
+        }
+
+        // Display cookies in the UI
+        function displayCookies() {
+            const list = document.getElementById('cookies-list');
+            const cookies = document.cookie.split(';').filter(c => c.trim());
+            
+            list.innerHTML = cookies.map(cookie => {
+                const [name, ...valueParts] = cookie.trim().split('=');
+                const value = valueParts.join('=');
+                return `
+                    <div class="item cookie">
+                        <span class="item-key">${name}</span>
+                        <span class="item-value" title="${decodeURIComponent(value)}">${decodeURIComponent(value)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cookie-count').textContent = cookies.length;
+        }
+
+        // Display local storage in the UI
+        function displayStorage() {
+            const list = document.getElementById('storage-list');
+            const keys = Object.keys(localStorage);
+            
+            list.innerHTML = keys.map(key => {
+                const value = localStorage.getItem(key);
+                return `
+                    <div class="item storage">
+                        <span class="item-key">${key}</span>
+                        <span class="item-value" title="${value}">${value}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('storage-count').textContent = keys.length;
+        }
+
+        // Clear all cookies and storage
+        function clearAll() {
+            // Clear cookies
+            document.cookie.split(';').forEach(cookie => {
+                const name = cookie.split('=')[0].trim();
+                document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+            });
+            
+            // Clear local storage
+            localStorage.clear();
+            
+            displayCookies();
+            displayStorage();
+        }
+
+        // Initialize on page load
+        function init() {
+            setCookies();
+            setStorage();
+        }
+
+        init();
+    </script>
+</body>
+</html>
